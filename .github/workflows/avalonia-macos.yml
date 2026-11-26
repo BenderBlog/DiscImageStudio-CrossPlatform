@@ -1,0 +1,36 @@
+name: Avalonia macOS package
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'src/DiscImageStudio.Avalonia/**'
+      - 'packaging/Build-Avalonia-Mac.sh'
+      - '.github/workflows/avalonia-macos.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { runner: macos-15, rid: osx-arm64 }
+          - { runner: macos-15-intel, rid: osx-x64 }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Build the macOS app
+        run: bash packaging/Build-Avalonia-Mac.sh "${{ matrix.rid }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: avalonia-${{ matrix.rid }}
+          path: artifacts/avalonia/${{ matrix.rid }}/*.zip
+          if-no-files-found: error

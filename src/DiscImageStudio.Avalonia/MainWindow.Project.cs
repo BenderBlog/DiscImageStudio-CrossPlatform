@@ -46,6 +46,7 @@ public sealed partial class MainWindow
         panel.Children.Add(actions);
         panel.Children.Add(_projectStatus);
         panel.Children.Add(_jobStatus);
+        if (OperatingSystem.IsMacOS()) panel.Children.Add(BuildBurnView());
         panel.Children.Add(BuildPreferencesView());
         panel.Children.Add(_projectPreview);
         return new ScrollViewer { Content = panel };
